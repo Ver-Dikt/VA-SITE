@@ -29,6 +29,8 @@ jobs:
         run: npm run check
       - name: Build static site
         run: npm run build
+      - name: Verify generated language pages
+        run: node tools/check-build.js
       - uses: actions/configure-pages@v5
         with:
           enablement: true

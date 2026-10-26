@@ -43,3 +43,10 @@ All eight supplied press-kit PDF pages were visually reviewed. Biographical fact
 `tools/check.js` checks actual local destinations, anchors, downloadable files, unique catalogue IDs, source hostnames, script syntax, and initial audio configuration. Browser checks cover catalogue search, year filtering, expansion, muted remote preview playback, next-track selection without autoplay, responsive layout, original logo, and mobile 3D bounds. Also check gallery, menu and copy actions whenever changing those components.
 
 External services can change availability or require authentication. This website intentionally uses direct official destinations instead of impersonating an authenticated streaming subscription. No dates, ticket offers, endorsements or follower counts have been invented.
+
+
+## Russian / English and verification
+
+See `LOCALIZATION.md` for translation maintenance. `npm run build` produces a crawlable English mirror in `dist/en/`; the header switch preserves the page and section and remembers the chosen language. Supplied PDF documents remain Russian.
+
+To verify both languages, serve `dist` (not the source root), then run `node tools/browser-check.cjs`. Set `SITE_URL`, `PLAYWRIGHT_MODULE` and optional `QA_OUTPUT` as needed. The browser regression covers language persistence, mobile layout, keyboard menu navigation, clipboard text, track controls, downloads and reduced motion. Provider iframes are excluded from the deterministic regression; check them separately when network access is available.

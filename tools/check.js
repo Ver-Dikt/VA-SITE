@@ -11,7 +11,7 @@ for(const cssFile of fs.readdirSync(path.join(root,'src')).filter(f=>f.endsWith(
  }
 }
 refs.push(...c.downloads.map(x=>x[2]),...c.videos.map(x=>`assets/images/${x[2]}.webp`),...c.photos.map(x=>`assets/images/${x[0]}.webp`));
-for(const ref of refs){if(ref.startsWith('#'))assert(html.includes(`id="${ref.slice(1)}"`),`Missing section ${ref}`);else if(!/^(https?:|mailto:)/.test(ref))assert(fs.existsSync(path.join(root,ref.split('?')[0])),`Missing asset ${ref}`)}
+for(const ref of refs){if(ref.startsWith('en/')){assert(/^en\/(index|photos|logos|rider)\.html$/.test(ref),'Unknown generated English page');continue}if(ref.startsWith('#'))assert(html.includes(`id="${ref.slice(1)}"`),`Missing section ${ref}`);else if(!/^(https?:|mailto:)/.test(ref))assert(fs.existsSync(path.join(root,ref.split('?')[0])),`Missing asset ${ref}`)}
 for(const [name,href] of [...c.platforms,...c.social]){assert(name&&href);assert.equal(new URL(href).protocol,'https:')}
 assert(d.releases.length>=140);assert.equal(new Set(d.releases.map(r=>r.url)).size,d.releases.length);
 for(const r of d.releases){assert(r.title&&r.label&&/^\d{4}-\d{2}-\d{2}$/.test(r.date));assert.equal(new URL(r.url).hostname,'www.beatport.com')}
