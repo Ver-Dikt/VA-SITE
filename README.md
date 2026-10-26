@@ -9,7 +9,7 @@ Use Node 18+ and Python 3:
 ```sh
 npm run check
 npm run build
-python -m http.server 5177
+python -m http.server 5177 --bind 127.0.0.1 --directory dist
 ```
 
 The deployable output is `dist`. The supplied `Sunrise (Original Mix)` MP3 is bundled as the looping site soundtrack. The browser is asked to start it on page load; when autoplay is blocked, the floating player presents an explicit start action. Starting a catalogue preview pauses the soundtrack so two sources never play together.
