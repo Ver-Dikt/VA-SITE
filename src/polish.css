@@ -44,3 +44,21 @@
 .video,.platform-pair{border-radius:12px}.video{box-shadow:0 18px 50px #0003}.video-image{border-radius:7px;overflow:hidden}
 a:focus-visible,button:focus-visible{outline:2px solid #dce9ed;outline-offset:5px}
 @media(max-width:600px){.music::before{width:100%;right:0;height:780px;opacity:.55}.music::after{background:linear-gradient(180deg,#0a0f1499,transparent 35%,#0a0f14)}.music-head{min-height:0;padding-bottom:90px}.live-section::before{height:680px;background-position:58% center}.platform-pair h3{font-size:13px;gap:8px}.platform-pair{padding:15px}.platform-pair a{font-size:11px}.metric-links{flex-wrap:wrap}.store-links a{font-size:11px}.booking-email,.secondary-email{overflow-wrap:anywhere}.booking-email .ui-icon,.secondary-email .ui-icon{width:14px;height:14px}.proof-strip .metric-card>.brand-icon{margin-bottom:14px}.community-grid>a>.brand-icon{margin-bottom:12px}}
+
+/* Selected bills in the Live section */
+.live-bills{margin:clamp(36px,5vw,76px) 0;color:var(--ink)}
+.live-bills header,.live-bills li{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #bddbe53b}
+.live-bills h3,.live-bills header a{margin:0;font:600 12px/1.4 Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase}
+.live-bills header a{display:flex;align-items:center;min-height:44px;color:var(--accent)}
+.live-bills header a:hover{text-decoration:underline}
+.live-bills ul{margin:0;padding:0;list-style:none}
+.live-bills li{display:grid;grid-template-columns:clamp(110px,13vw,200px) 1fr auto;padding:20px 0}
+.live-bills time{font:14px monospace;color:var(--accent)}
+.live-bills strong{font:500 clamp(20px,2.1vw,34px)/1.2 Arial,sans-serif;letter-spacing:-.03em}
+.live-bills span{font-size:14px;color:#c2cdd3}
+@media(max-width:720px){
+ .live-bills li{grid-template-columns:1fr auto;gap:8px;padding:16px 0}
+ .live-bills strong{grid-row:2;grid-column:1/-1}
+ .live-bills span,.live-bills time{font-size:12px}
+ .live-bills h3,.live-bills header a{font-size:10px;letter-spacing:.07em}
+}
