@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const dictionary={
+ "Пресс-кит": "Press kit",
  "Выступления": "Live dates",
  "Букинг ↗": "Booking ↗",
  "8 лет HHBAR": "HHBAR 8th Anniversary",
@@ -140,7 +141,7 @@ const dictionary={
  "Ver-Dikt & Andy Dav — музыка, live-сеты и booking": "Ver-Dikt & Andy Dav — music, live sets & booking",
  "Ver-Dikt & Andy Dav. Электронный дуэт из Заполярья, резиденты SkyTop и сооснователи Coord. Релизы, live-сеты, пресс-кит и букинг.": "Ver-Dikt & Andy Dav: an electronic duo from the Arctic, SkyTop residents and Coord co-founders. Explore music, live sets, press materials and booking.",
  "Северный характер. Электронный звук. Музыка, live-сеты и booking.": "Northern character. Electronic sound. Music, live sets and booking.",
- "Ver-Dikt & Andy Dav — электронный музыкальный дуэт Виталия Ткаченко и Андрея Долганова. Резиденты SkyTop и сооснователи стрим-проекта Coord. Их звучание соединяет indie dance, progressive house и tech house: мощный бас, плотный грув и северную атмосферу. На сцене — авторские треки, неожиданные переходы и живой контакт с танцполом.": "Ver-Dikt & Andy Dav is the electronic music duo of Vitaliy Tkachenko and Andrey Dolganov. SkyTop residents and co-founders of the Coord streaming project, they combine indie dance, progressive house and tech house with powerful bass, a tight groove and a northern atmosphere. Their sets bring together original tracks, unexpected transitions and a live connection with the dancefloor."
+ "Ver-Dikt & Andy Dav — электронный музыкальный дуэт Виталия Ткаченко и Андрея Долганова. Резиденты SkyTop и сооснователи стрим-проекта Coord. Их звучание соединяет indie dance, tech house, organic house и afro house: мощный бас, плотный грув и северную атмосферу. На сцене — авторские треки, неожиданные переходы и живой контакт с танцполом.": "Ver-Dikt & Andy Dav is the electronic music duo of Vitaliy Tkachenko and Andrey Dolganov. SkyTop residents and co-founders of the Coord streaming project, they combine indie dance, tech house, organic house and afro house with powerful bass, a tight groove and a northern atmosphere. Their sets bring together original tracks, unexpected transitions and a live connection with the dancefloor."
 };
 function text(value){
  const clean=value.trim();let translated=dictionary[clean];
