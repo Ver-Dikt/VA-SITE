@@ -2,6 +2,10 @@
 (function(root){
 'use strict';
 const dictionary={
+ "Выступления": "Live dates",
+ "Букинг ↗": "Booking ↗",
+ "8 лет HHBAR": "HHBAR 8th Anniversary",
+ "Асфальт — Вне времени": "Asfalt — Beyond Time",
  "К музыке": "Skip to music",
  "Ver-Dikt и Andy Dav — главная": "Ver-Dikt & Andy Dav — home",
  "Открыть меню": "Open menu",
