@@ -12,8 +12,29 @@ if('IntersectionObserver' in window && !media.matches){
  document.querySelectorAll('#live .section-heading,.live-bills,#about .artist,#press .section-heading,#booking h2').forEach(el=>entrances.observe(el));
 }
 const canvas=document.querySelector('#sculpture'),section=document.querySelector('.signal'),button=document.querySelector('.motion-toggle');
-const gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power'});
-if(!gl){button.hidden=true;return}
+const motionQuery=callback=>media.addEventListener?media.addEventListener('change',callback):media.addListener(callback);
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+function scrollPosition(){
+ const {top,height}=section.getBoundingClientRect();
+ const viewport=window.innerHeight;
+ const travel=height-viewport;
+ const sticky=getComputedStyle(section.querySelector('.signal-sticky')).position==='sticky';
+ return sticky&&travel>100
+  ?clamp(-top/travel-.5,-.5,.5)
+  :clamp((viewport*.5-top-height*.5)/(height+viewport),-.5,.5);
+}
+function startFallback(){
+ button.hidden=true;
+ const mark=canvas.parentElement.querySelector('.scene-fallback');
+ let frame=0;
+ const draw=()=>{frame=0;mark.style.setProperty('--fallback-yaw',media.matches?'0deg':(scrollPosition()*65).toFixed(2)+'deg')};
+ const update=()=>{if(!frame)frame=requestAnimationFrame(draw)};
+ window.addEventListener('scroll',update,{passive:true});
+ window.addEventListener('resize',update,{passive:true});motionQuery(update);update();
+}
+let gl;
+try{gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power'})}catch{}
+if(!gl){startFallback();return}
 const vs=`attribute vec3 aPosition;attribute vec3 aNormal;uniform float uYaw;uniform float uPitch;uniform float uAspect;varying vec3 vNormal;varying vec3 vPosition;
 void main(){float c=cos(uYaw),s=sin(uYaw),cx=cos(uPitch),sx=sin(uPitch);mat3 ry=mat3(c,0.,-s,0.,1.,0.,s,0.,c);mat3 rx=mat3(1.,0.,0.,0.,cx,sx,0.,-sx,cx);mat3 m=rx*ry;vec3 p=m*aPosition;vNormal=m*aNormal;vPosition=p;float z=5.2-p.z;gl_Position=vec4(p.x*min(2.4,uAspect*2.3)/uAspect,p.y*min(2.4,uAspect*2.3),-p.z*.5,z);}`;
 const fs=`precision mediump float;
@@ -35,7 +56,7 @@ void main(){
  gl_FragColor=vec4(metal,1.);
 }`;
 function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
-let program;try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('WebGL program link failed')}catch{button.hidden=true;return}
+let program;try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('WebGL program link failed')}catch{startFallback();return}
 gl.useProgram(program);const points=[],normals=[];
 function triangle(a,b,c){const u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n);for(const p of [a,b,c]){points.push(...p);normals.push(...n.map(x=>x/len))}}
 function prism(poly,z=.21){for(let i=1;i<poly.length-1;i++){triangle([...poly[0],z],[...poly[i],z],[...poly[i+1],z]);triangle([...poly[0],-z],[...poly[i+1],-z],[...poly[i],-z])}for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];triangle([...a,z],[...a,-z],[...b,-z]);triangle([...a,z],[...b,-z],[...b,z])}}
@@ -48,7 +69,7 @@ glyph([[657,231],[818,231],[1061,835],[879,835],[737,419]]);
 glyph([[671,606],[804,606],[844,737],[630,737]]);
 function attribute(name,data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);const a=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0)}attribute('aPosition',points);attribute('aNormal',normals);
 const yaw=gl.getUniformLocation(program,'uYaw'),pitch=gl.getUniformLocation(program,'uPitch'),aspect=gl.getUniformLocation(program,'uAspect');gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);canvas.parentElement.classList.add('webgl-ready');
-let visible=false,paused=false,frame=0,last=0,phase=0,lost=false;
+let visible=!('IntersectionObserver' in window),paused=false,frame=0,last=0,phase=0,lost=false;
 let yawNow=-.18,pitchNow=.08,dx=0,dy=0;
 function schedule(){
  if(!frame && visible && !document.hidden && !lost)frame=requestAnimationFrame(render);
@@ -64,9 +85,7 @@ function render(time){
  last=time;
  if(media.matches){yawNow=-.18;pitchNow=.08}
  else if(!paused){
-  const rect=section.getBoundingClientRect();
-  const travel=Math.max(1,rect.height-innerHeight);
-  const position=travel>100?Math.max(-.5,Math.min(.5,-rect.top/travel-.5)):0;
+  const position=scrollPosition();
   phase+=dt*.48;
   const ease=1-Math.exp(-dt*5);
   yawNow+=(position*1.35+dx*.29+.12*Math.sin(phase)-yawNow)*ease;
@@ -77,10 +96,11 @@ function render(time){
  gl.drawArrays(gl.TRIANGLES,0,points.length/3);
  if(!paused&&!media.matches)schedule();
 }
-new IntersectionObserver(([entry])=>{
+if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
  visible=entry.isIntersecting;
  if(visible)schedule();else stop();
 }).observe(canvas);
+window.addEventListener('scroll',()=>{if(!paused&&!media.matches)schedule()},{passive:true});
 window.addEventListener('resize',schedule,{passive:true});
 if('ResizeObserver' in window)new ResizeObserver(schedule).observe(canvas);
 canvas.addEventListener('pointermove',e=>{
@@ -90,13 +110,13 @@ canvas.addEventListener('pointermove',e=>{
 canvas.addEventListener('pointerleave',()=>{dx=dy=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else schedule()});
 function motionPreference(){button.hidden=media.matches||lost;schedule()}
-media.addEventListener('change',motionPreference);motionPreference();
+motionQuery(motionPreference);motionPreference();
 button.addEventListener('click',()=>{
  paused=!paused;button.setAttribute('aria-pressed',String(paused));
  button.textContent=window.VA_I18N.text(paused?'Включить анимацию':'Остановить анимацию');
  last=0;schedule();
 });
 canvas.addEventListener('webglcontextlost',()=>{
- lost=true;stop();canvas.parentElement.classList.remove('webgl-ready');button.hidden=true;
+ lost=true;stop();canvas.parentElement.classList.remove('webgl-ready');startFallback();
 });
 })();

@@ -76,6 +76,10 @@ const dictionary={
  "Увидимся": "See you",
  "на танцполе.": "on the dancefloor.",
  "Выступления, фестивали и сотрудничество.": "Shows, festivals and collaborations.",
+ "Наш независимый лейбл электронной музыки. Первый релиз, PACKS, объединяет восемь оригинальных треков Ver-Dikt & Andy Dav.": "Our independent electronic music label. Its first release, PACKS, brings together eight original tracks by Ver-Dikt & Andy Dav.",
+ "Анонсы дуэта": "Duo announcements",
+ "Telegram дуэта": "Duo Telegram",
+ "Анонсы в LOOKY": "Announcements on LOOKY",
  "Открыть Telegram ↗": "Open Telegram ↗",
  "Открыть Telegram": "Open Telegram",
  "Фоновая музыка": "Background music",
@@ -151,6 +155,7 @@ function text(value){
    .replace(/^Скачать промофотографию (\d+) в полном разрешении$/,'Download full-resolution press photo $1')
    .replace(/^ФОТО (\d+)$/,'PHOTO $1')
    .replace(/^(.+) — live-сет Ver-Dikt & Andy Dav$/,'$1 — Ver-Dikt & Andy Dav live set')
+   .replace(/^Воспроизвести: /,'Play: ')
    .replace(/Река Титовка/g,'Titovka River').replace(/Перевал Географов/g,'Geographers’ Pass')
    .replace(/Кольский полуостров/g,'Kola Peninsula').replace(/Мурманск/g,'Murmansk')
    .replace(/(\d+),(\d+) тыс\. просмотров/g,'$1.$2K views').replace(/(\d+) тыс\. просмотров/g,'$1K views')

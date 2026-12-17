@@ -115,13 +115,25 @@
 }
 #booking .booking-email,#booking .secondary-email{width:max-content;white-space:nowrap;overflow-wrap:normal}
 #booking a[href^="mailto:"] .ui-icon{margin:0}
-#booking a[href^="mailto:"] .ui-icon:last-child{display:none}
 @media(max-width:420px){
  #booking .booking-email,#booking .secondary-email{font-size:clamp(17px,5.2vw,21px)}
- #booking a[href^="mailto:"] .ui-icon{display:none}
 }
 @media(prefers-reduced-motion:reduce){.video-journey .signal{height:auto}.signal .signal-sticky{position:relative}}
 /* Match both portrait frames while retaining the original headroom. */
 #about .portrait{height:0;padding-top:125%;position:relative}
 #about .portrait img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 #about .artist .text-links .brand-icon{margin-right:6px}
+
+/* Compact booking buttons, label companion to COORD, and local video covers. */
+#booking .booking-email>.ui-icon,#booking .secondary-email>.ui-icon{display:inline-block;width:.8em;height:.8em;flex:none}
+#booking .booking-telegram{gap:9px;min-height:44px;padding:8px 15px;border:1px solid #e8f7ff42;border-radius:14px;color:#f0f7fb;background:linear-gradient(145deg,#e1f3ff2b,#a9c5d512);box-shadow:inset 0 1px 0 #ffffff35,0 6px 20px #0003;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#booking .booking-telegram:hover{background:#c9e6fa40;text-decoration:none}
+#booking .booking-telegram .brand-icon{margin:0;width:17px;height:17px}
+.snova-label h3{margin:0;font:500 clamp(20px,3.8vw,52px)/1 Arial,sans-serif;letter-spacing:-.04em}
+.snova-label .eyebrow{margin-bottom:10px}
+.video-start{display:grid;place-items:center;position:relative;width:100%;height:100%;padding:0;background:#101921}
+.video-start img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+.video-start span{display:grid;place-items:center;position:relative;width:54px;height:54px;padding-left:3px;border-radius:50%;border:1px solid #fff7;background:#080e15ae;color:#fff}
+.video-start:focus-visible{outline-offset:-4px}
+.video-start:hover span{background:#132231}
+.sculpture .scene-fallback .va-mark{transform:perspective(800px) rotateY(var(--fallback-yaw, 0deg))}

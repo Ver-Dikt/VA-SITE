@@ -51,9 +51,11 @@
     let arrow='';nodes.forEach(n=>{const match=n.textContent.match(/[↗↓↑×]/);if(match){arrow=match[0];n.textContent=n.textContent.replace(/[↗↓↑×]/g,'').trimEnd()}});
     if(arrow&&!el.querySelector('.ui-icon'))el.insertAdjacentHTML('beforeend',VA_ICON(el.matches('[data-copy]')?'copy':el.matches('.photo')?'expand':arrow==='↓'?'down':arrow==='↑'?'up':arrow==='×'?'close':'external'));
     if(el.tagName==='A'&&!el.closest('.metric-links,.platform-pair')&&!el.querySelector('.brand-icon')){
-      const brand=brands.find(([pattern])=>pattern.test(el.href));
-      if(brand)el.insertAdjacentHTML('afterbegin',VA_BRAND(brand[1]));
-      else if(el.href.startsWith('mailto:'))el.insertAdjacentHTML('afterbegin',VA_ICON('mail'));
+      if(el.protocol==='mailto:')el.insertAdjacentHTML('afterbegin',VA_ICON('mail'));
+      else{
+        const brand=brands.find(([pattern])=>pattern.test(el.hostname));
+        if(brand)el.insertAdjacentHTML('afterbegin',VA_BRAND(brand[1]));
+      }
     }
   });
   // Static local content only. External media never receives page or account credentials.
