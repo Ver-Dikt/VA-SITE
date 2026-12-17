@@ -131,9 +131,33 @@
 #booking .booking-telegram .brand-icon{margin:0;width:17px;height:17px}
 .snova-label h3{margin:0;font:500 clamp(20px,3.8vw,52px)/1 Arial,sans-serif;letter-spacing:-.04em}
 .snova-label .eyebrow{margin-bottom:10px}
-.video-start{display:grid;place-items:center;position:relative;width:100%;height:100%;padding:0;background:#101921}
-.video-start img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
-.video-start span{display:grid;place-items:center;position:relative;width:54px;height:54px;padding-left:3px;border-radius:50%;border:1px solid #fff7;background:#080e15ae;color:#fff}
-.video-start:focus-visible{outline-offset:-4px}
-.video-start:hover span{background:#132231}
 .sculpture .scene-fallback .va-mark{transform:perspective(800px) rotateY(var(--fallback-yaw, 0deg))}
+
+.support-list{display:flex;flex-wrap:wrap;list-style:none;padding:0;overflow:hidden;max-width:1100px;margin:1em 0;font-size:clamp(19px,3vw,42px);letter-spacing:-.04em;line-height:1.65}
+.support-list li{position:relative;max-width:100%;margin-right:1em}
+.support-list li:before{content:"·";color:#82a2b9;position:absolute;right:100%;width:1em;text-align:center}
+#snova-title{font:600 clamp(38px,5.6vw,92px)/.95 Arial,sans-serif;letter-spacing:-.065em;max-width:5.1em}
+#snova>div{min-width:0;padding-top:0}
+.proof-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){
+ .proof-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .proof-strip>.metric-card:first-child{grid-column:1/-1}
+ #snova-title{font-size:clamp(44px,12vw,76px)}
+ .signal .sculpture{height:44%;bottom:125px;width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .video-journey .signal{height:170vh;height:calc(max(720px,100svh) + 70svh);overflow:visible}
+ .signal .signal-sticky{position:sticky;top:0;height:100vh;top:min(0px,100svh - 720px);height:max(720px,100svh);min-height:0}
+}
+@media(min-width:761px){.signal .sculpture{height:78vh;height:min(78svh,790px)}}
+.signal .scene-fallback .va-mark{width:93%;height:100%;max-width:none;filter:drop-shadow(0 10px 12px #02070a88)}
+@supports ((-webkit-mask-image:linear-gradient(black,transparent)) or (mask-image:linear-gradient(black,transparent))){
+ .signal .scene-fallback:after{
+  content:"";position:absolute;inset:0;
+  -webkit-mask:url("../assets/images/va-logo-white.png") center/contain no-repeat;
+  mask:url("../assets/images/va-logo-white.png") center/contain no-repeat;
+  background:repeating-linear-gradient(3deg,#fff1 0,transparent 1px 3px),linear-gradient(151deg,#172e43 20%,#85b9d1 38%,#e0f6ff 42%,#50738a 48%,#24394e 60%,#b0d1e7 77%);
+  transform:perspective(900px) rotateY(var(--fallback-yaw,0deg))
+ }
+ .signal .scene-fallback img{visibility:hidden}
+}

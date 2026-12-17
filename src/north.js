@@ -22,7 +22,7 @@
     ['Beatport',window.VA_CONTENT.platforms.slice(8,10)],
     ['Звук',window.VA_CONTENT.platforms.slice(10,12)]
   ];
-  $('[data-platforms]').replaceChildren(...groups.filter(([name])=>name!=='Яндекс Музыка').map(([name,entries])=>{
+  const platforms=$('[data-platforms]');platforms.textContent='';platforms.append(...groups.filter(([name])=>name!=='Яндекс Музыка').map(([name,entries])=>{
     const card=document.createElement('div');card.className='platform-pair';
     const title=document.createElement('h3');title.innerHTML=VA_BRAND({'Spotify':'spotify','Apple Music':'applemusic','SoundCloud':'soundcloud','Звук':'zvuk','Beatport':'beatport'}[name],name);
     const links=document.createElement('div');
@@ -31,7 +31,6 @@
   }));
   const metricDestinations=[
     [['Ver-Dikt ↗',groups[0][1][0][1]],['Andy Dav ↗',groups[0][1][1][1]]],
-    [['Ver-Dikt ↗','https://instagram.com/verdiktmusic/'],['Andy Dav ↗','https://instagram.com/andydavmusic/']],
     [['Канал дуэта ↗','https://t.me/verdiktandydav']],
     [['Канал дуэта ↗','https://vk.ru/verdiktandydav']],
     [['Ver-Dikt ↗',groups[4][1][0][1]],['Andy Dav ↗',groups[4][1][1][1]]],
@@ -39,7 +38,7 @@
   ];
   document.querySelectorAll('.proof-strip>a').forEach((original,index)=>{
     const card=document.createElement('div');card.className='metric-card';
-    card.insertAdjacentHTML('afterbegin',VA_BRAND(['yandexmusic','instagram','telegram','vk','beatport','applemusic'][index]));card.append(...original.childNodes);
+    card.insertAdjacentHTML('afterbegin',VA_BRAND(['yandexmusic','telegram','vk','beatport','applemusic'][index]));card.append(...original.childNodes);
     const links=document.createElement('div');links.className='metric-links';
     metricDestinations[index].forEach(([label,url])=>links.append(link(label,url)));
     card.append(links);original.replaceWith(card);

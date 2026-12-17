@@ -76,7 +76,7 @@ const dictionary={
  "Увидимся": "See you",
  "на танцполе.": "on the dancefloor.",
  "Выступления, фестивали и сотрудничество.": "Shows, festivals and collaborations.",
- "Наш независимый лейбл электронной музыки. Первый релиз, PACKS, объединяет восемь оригинальных треков Ver-Dikt & Andy Dav.": "Our independent electronic music label. Its first release, PACKS, brings together eight original tracks by Ver-Dikt & Andy Dav.",
+ "Наш независимый лейбл электронной музыки.": "Our independent electronic music label.",
  "Анонсы дуэта": "Duo announcements",
  "Telegram дуэта": "Duo Telegram",
  "Анонсы в LOOKY": "Announcements on LOOKY",
