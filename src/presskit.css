@@ -1,7 +1,7 @@
 /* VA press kit. Keep all media and audio controls on their original layers. */
 :root{--frost:#c6e4ed;--hair:1px solid #d7efff38}
-.header .north-home{display:flex;align-items:center;min-height:44px}
-.north-home .va-mark{width:53px;height:53px}
+.header .north-home{display:flex;align-items:center;height:62px;min-height:44px}
+.north-home .va-mark{width:84px;height:84px;flex-shrink:0}
 .north-home span{font-size:9px;letter-spacing:.16em;color:#e3edf2}
 .header nav .nav-book,.language-switch a{border-radius:2px}
 .header nav .nav-book[aria-current=location]{color:#091119}
@@ -12,7 +12,7 @@
 #home .hero-title{padding-top:clamp(64px,12vh,180px)}
 #home .hero-title>p{color:#e7f4fa;font:400 clamp(14px,1.3vw,20px)/1.4 Arial,sans-serif;margin:0 0 22px;max-width:none}
 #home h1{font:600 clamp(54px,min(11.4vw,16vh),190px)/.98 'NEXT ART',Arial,sans-serif;letter-spacing:-.055em;color:#f5f7f7}
-#home h1 span{font-weight:400;color:#dce7eb}
+#home h1 span{font:inherit;letter-spacing:inherit;color:inherit}
 #home h1 b{font:300 .78em/1 Georgia,serif;color:var(--frost)}
 #home .hero-bottom{display:flex;flex-flow:row wrap;justify-content:flex-start;margin-top:24px}
 #home .hero-bottom p{width:100%;order:0;max-width:none;font:11px/1.6 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#cfdae1}
@@ -22,11 +22,16 @@
 .va-listen{border-bottom:1px solid #bbd4dc99}
 .va-cta:hover{background:var(--frost)}
 .va-listen:hover{border-color:white}
-.scene-fallback .va-mark{width:80%;height:100%;color:#acc5d0}
+.sculpture .scene-fallback{top:0;left:0;width:100%;height:100%;grid-template:100% / 100%}
+.scene-fallback .va-mark{width:82%;height:100%;object-fit:contain}
+#press .downloads a[href$="logos.html"]{position:relative}
+#press .downloads a[href$="logos.html"] .arrow{font-size:0;width:50px;height:42px;background:url("../assets/images/va-logo-white.png") center/50px auto no-repeat}
+#press .downloads a[href$="logos.html"] .arrow svg{display:none}
+@media(max-width:700px){#press .downloads a[href$="logos.html"]{grid-template-columns:22px minmax(0,1fr) 50px}}
 .signal .motion-toggle[hidden]{display:none}
 #about,#press,#booking{padding-block:clamp(72px,8vw,140px)}
 #about h2,#press h2,#booking h2{font:500 clamp(42px,6.6vw,112px)/1.04 Arial,sans-serif;letter-spacing:-.055em;text-wrap:balance}
-#about h2 em,#press h2 em,#booking h2 em{font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.05em;color:var(--frost)}
+#about h2 em,#press h2 em,#booking h2 em{font:inherit;font-style:normal;letter-spacing:inherit;color:var(--frost)}
 #about .section-heading,#press .section-heading{min-height:0;margin:0 0 32px;padding:0}
 #about .about-intro{font:400 clamp(17px,1.55vw,24px)/1.5 Arial,sans-serif;max-width:62ch;margin:0 0 clamp(40px,5vw,84px)}
 #about .artists{max-width:1200px;gap:clamp(32px,6vw,104px)}
@@ -67,7 +72,7 @@
  #booking .button{margin-top:30px}
 }
 @media(max-width:700px){
- .north-home .va-mark{width:43px;height:44px}
+ .north-home .va-mark{width:72px;height:72px}
  #home .hero-top{font-size:10px}
  #home .hero-top>span:last-child{display:none}
  #home h1{font-size:14vw}
