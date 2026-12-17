@@ -1,13 +1,39 @@
 /* Local WebGL sculpture: extruded V/A geometry, scroll rotation, no remote runtime. */
 (() => {
 'use strict';
+const media=matchMedia('(prefers-reduced-motion: reduce)');
+if('IntersectionObserver' in window && !media.matches){
+ const entrances=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+   entry.target.classList.add('va-in');
+   entrances.unobserve(entry.target);
+  }
+ },{rootMargin:'0px 0px -5%'});
+ document.querySelectorAll('#live .section-heading,.live-bills,#about .artist,#press .section-heading,#booking h2').forEach(el=>entrances.observe(el));
+}
 const canvas=document.querySelector('#sculpture'),section=document.querySelector('.signal'),button=document.querySelector('.motion-toggle');
 const gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power'});
 if(!gl){button.hidden=true;return}
 const vs=`attribute vec3 aPosition;attribute vec3 aNormal;uniform float uYaw;uniform float uPitch;uniform float uAspect;varying vec3 vNormal;varying vec3 vPosition;
 void main(){float c=cos(uYaw),s=sin(uYaw),cx=cos(uPitch),sx=sin(uPitch);mat3 ry=mat3(c,0.,-s,0.,1.,0.,s,0.,c);mat3 rx=mat3(1.,0.,0.,0.,cx,sx,0.,-sx,cx);mat3 m=rx*ry;vec3 p=m*aPosition;vNormal=m*aNormal;vPosition=p;float z=5.2-p.z;gl_Position=vec4(p.x*min(2.4,uAspect*2.3)/uAspect,p.y*min(2.4,uAspect*2.3),-p.z*.5,z);}`;
-const fs=`precision mediump float;varying vec3 vNormal;varying vec3 vPosition;
-void main(){vec3 n=normalize(vNormal);vec3 eye=normalize(vec3(0.,0.,5.2)-vPosition);vec3 l=normalize(vec3(-2.,3.,4.));float d=max(dot(n,l),0.);float fres=pow(1.-abs(dot(n,eye)),3.);vec3 r=reflect(-eye,n);float strip=pow(max(0.,sin(r.y*8.+r.x*3.)),16.);float sheen=pow(max(dot(reflect(-l,n),eye),0.),48.);vec3 color=vec3(.12,.17,.21)+d*vec3(.29,.37,.43)+strip*vec3(.62,.7,.76)+sheen*vec3(.9)+fres*vec3(.32,.5,.61);gl_FragColor=vec4(color,1.);}`;
+const fs=`precision mediump float;
+varying vec3 vNormal;
+varying vec3 vPosition;
+void main(){
+ vec3 eye=normalize(vec3(0.,0.,5.2)-vPosition);
+ vec3 n=normalize(vNormal);
+ if(dot(n,eye)<0.)n=-n;
+ vec3 r=reflect(-eye,n);
+ float edge=pow(1.-clamp(dot(n,eye),0.,1.),3.);
+ float elevation=r.y-.27*r.x;
+ float sky=smoothstep(-.5,.4,elevation);
+ float key=1.-smoothstep(.0,.24,abs(elevation-.22));
+ float rim=1.-smoothstep(.01,.08,abs(r.x+.55*r.y-.63));
+ vec3 metal=mix(vec3(.10,.16,.22),vec3(.69,.78,.85),sky);
+ metal+=key*vec3(.37,.40,.42)+rim*vec3(.22,.26,.29);
+ metal+=edge*vec3(.38,.47,.54);
+ gl_FragColor=vec4(metal,1.);
+}`;
 function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
 let program;try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('WebGL program link failed')}catch{button.hidden=true;return}
 gl.useProgram(program);const points=[],normals=[];
@@ -22,12 +48,55 @@ glyph([[657,231],[818,231],[1061,835],[879,835],[737,419]]);
 glyph([[671,606],[804,606],[844,737],[630,737]]);
 function attribute(name,data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);const a=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0)}attribute('aPosition',points);attribute('aNormal',normals);
 const yaw=gl.getUniformLocation(program,'uYaw'),pitch=gl.getUniformLocation(program,'uPitch'),aspect=gl.getUniformLocation(program,'uAspect');gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);canvas.parentElement.classList.add('webgl-ready');
-let visible=false,paused=false,frame=0,pointer=0,now=0;const media=matchMedia('(prefers-reduced-motion: reduce)');
-function render(time=0){frame=0;const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.5);const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
-const rect=section.getBoundingClientRect(),scroll=Math.max(0,Math.min(1,section.offsetHeight>innerHeight+100?-rect.top/(section.offsetHeight-innerHeight):(innerHeight-rect.top)/(section.offsetHeight+innerHeight)));if(!paused&&!media.matches)now=time*.00013;gl.uniform1f(yaw,media.matches||paused?-.32:-.32+scroll*Math.PI*2+Math.sin(now)*.12+pointer*.12);gl.uniform1f(pitch,media.matches||paused?.13:.12+Math.sin(now*.7)*.08-scroll*.18);gl.uniform1f(aspect,w/h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,points.length/3);if(visible&&!document.hidden&&!paused&&!media.matches)frame=requestAnimationFrame(render)}
-function schedule(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(render)}
-new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)schedule();else{cancelAnimationFrame(frame);frame=0}},{rootMargin:'100px'}).observe(section);
-window.addEventListener('resize',schedule,{passive:true});window.addEventListener('scroll',schedule,{passive:true});canvas.addEventListener('pointermove',e=>{pointer=(e.offsetX/canvas.clientWidth-.5)*2},{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0}else schedule()});media.addEventListener('change',schedule);
-button.addEventListener('click',()=>{paused=!paused;button.setAttribute('aria-pressed',String(paused));button.textContent=paused?'Включить анимацию':'Остановить анимацию';schedule()});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);frame=0;visible=false;canvas.parentElement.classList.remove('webgl-ready');button.hidden=true});render();
+let visible=false,paused=false,frame=0,last=0,phase=0,lost=false;
+let yawNow=-.18,pitchNow=.08,dx=0,dy=0;
+function schedule(){
+ if(!frame && visible && !document.hidden && !lost)frame=requestAnimationFrame(render);
+}
+function stop(){cancelAnimationFrame(frame);frame=0;last=0}
+function render(time){
+ frame=0;
+ const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.75);
+ const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ gl.viewport(0,0,w,h);
+ const dt=last?Math.min(.08,(time-last)/1000):.016;
+ last=time;
+ if(media.matches){yawNow=-.18;pitchNow=.08}
+ else if(!paused){
+  const rect=section.getBoundingClientRect();
+  const travel=Math.max(1,rect.height-innerHeight);
+  const position=travel>100?Math.max(-.5,Math.min(.5,-rect.top/travel-.5)):0;
+  phase+=dt*.48;
+  const ease=1-Math.exp(-dt*5);
+  yawNow+=(position*1.35+dx*.29+.12*Math.sin(phase)-yawNow)*ease;
+  pitchNow+=(.06+dy*.17+.06*Math.cos(phase*.72)-pitchNow)*ease;
+ }
+ gl.uniform1f(yaw,yawNow);gl.uniform1f(pitch,pitchNow);gl.uniform1f(aspect,w/h);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.drawArrays(gl.TRIANGLES,0,points.length/3);
+ if(!paused&&!media.matches)schedule();
+}
+new IntersectionObserver(([entry])=>{
+ visible=entry.isIntersecting;
+ if(visible)schedule();else stop();
+}).observe(canvas);
+window.addEventListener('resize',schedule,{passive:true});
+if('ResizeObserver' in window)new ResizeObserver(schedule).observe(canvas);
+canvas.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch')return;
+ dx=2*e.offsetX/canvas.clientWidth-1;dy=2*e.offsetY/canvas.clientHeight-1;
+},{passive:true});
+canvas.addEventListener('pointerleave',()=>{dx=dy=0});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else schedule()});
+function motionPreference(){button.hidden=media.matches||lost;schedule()}
+media.addEventListener('change',motionPreference);motionPreference();
+button.addEventListener('click',()=>{
+ paused=!paused;button.setAttribute('aria-pressed',String(paused));
+ button.textContent=window.VA_I18N.text(paused?'Включить анимацию':'Остановить анимацию');
+ last=0;schedule();
+});
+canvas.addEventListener('webglcontextlost',()=>{
+ lost=true;stop();canvas.parentElement.classList.remove('webgl-ready');button.hidden=true;
+});
 })();
-
